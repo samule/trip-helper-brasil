@@ -145,13 +145,20 @@ matched with the same calendar day one year earlier (29 Feb uses 28 Feb).
 If a trip straddles the edge, the app makes both calls **in parallel** (`Promise.all`) and
 takes each day from the right one.
 
-## Deploy (pending approval: not deployed yet)
+## Deploy
 
 The app is a static site: `npm run build` produces plain HTML/JS/CSS in `dist/`, and all API
 calls go from the visitor's browser straight to Nominatim and Open-Meteo. No server, no
-environment variables, no secrets. So no `vercel.json` is needed.
+environment variables, no secrets. So no `vercel.json` is needed. `vite.config.ts` sets
+`base: './'` (relative paths), so the same build works at a domain root or in a subfolder.
 
-**Vercel** (steps for when it is approved):
+**GitHub Pages** (the one in use): `.github/workflows/deploy.yml` runs the tests, builds and
+publishes `dist/` on every push to `main` (or by hand: Actions > "Deploy to GitHub Pages" >
+"Run workflow"). One-time setup: repo Settings > Pages > Source: **GitHub Actions**. The site
+lives at <https://samule.github.io/trip-helper-brasil/>. Note: Pages on a **private** repo needs
+a paid GitHub plan (Pro); on the free plan the repo has to be public.
+
+**Vercel** (alternative):
 
 1. Sign in at <https://vercel.com> with GitHub.
 2. "Add New..." > "Project" > import `samule/trip-helper-brasil` (grant Vercel access to this
