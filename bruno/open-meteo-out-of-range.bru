@@ -1,0 +1,46 @@
+meta {
+  name: 4. Open-Meteo - too far ahead (expected 400)
+  type: http
+  seq: 4
+}
+
+get {
+  url: https://api.open-meteo.com/v1/forecast?latitude=-27.5973&longitude=-48.5496&daily=temperature_2m_max&timezone=auto&start_date={{farDate}}&end_date={{farDate}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  latitude: -27.5973
+  longitude: -48.5496
+  daily: temperature_2m_max
+  timezone: auto
+  start_date: {{farDate}}
+  end_date: {{farDate}}
+}
+
+assert {
+  res.status: eq 400
+}
+
+script:pre-request {
+  // 60 days ahead: well past the 16-day forecast window.
+  const d = new Date(); d.setDate(d.getDate() + 60);
+  bru.setVar("farDate", d.toISOString().slice(0, 10));
+}
+
+tests {
+  test("returns 400", () => expect(res.status).to.equal(400));
+  test("explains the allowed range", () => {
+    expect(res.body.error).to.equal(true);
+    expect(res.body.reason).to.match(/out of allowed range/);
+  });
+}
+
+docs {
+  Error example: asking for a forecast 60 days out.
+
+  Open-Meteo answers 400 with `{"error": true, "reason": "Parameter 'start_date' is out of allowed range from ... to ..."}`.
+  The app avoids this call by splitting the trip days first (`splitByForecastWindow()`), and if
+  some other error comes back it shows the `reason` text to the user.
+}

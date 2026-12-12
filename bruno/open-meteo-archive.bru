@@ -1,0 +1,43 @@
+meta {
+  name: 3. Open-Meteo - same days last year (archive)
+  type: http
+  seq: 3
+}
+
+get {
+  url: https://archive-api.open-meteo.com/v1/archive?latitude=-27.5973&longitude=-48.5496&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=2026-02-01&end_date=2026-02-03
+  body: none
+  auth: inherit
+}
+
+params:query {
+  latitude: -27.5973
+  longitude: -48.5496
+  daily: weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum
+  timezone: auto
+  start_date: 2026-02-01
+  end_date: 2026-02-03
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("returns 200", () => expect(res.status).to.equal(200));
+  test("same column shape as the forecast, minus probability", () => {
+    const d = res.body.daily;
+    expect(d.time).to.deep.equal(["2026-02-01", "2026-02-02", "2026-02-03"]);
+    expect(d.temperature_2m_max).to.have.lengthOf(3);
+    expect(d).to.not.have.property("precipitation_probability_max");
+  });
+}
+
+docs {
+  What the weather WAS on past days (historical reanalysis data). No API key.
+
+  The app uses it for trip days beyond the 16-day forecast: it asks for the same calendar days
+  one year earlier and labels them "Referencia: <year>", so nobody mistakes them for a forecast.
+  Same parameters and same column shape as the forecast, minus `precipitation_probability_max`
+  (a probability makes no sense for a day that already happened).
+}

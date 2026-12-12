@@ -1,0 +1,13 @@
+meta {
+  name: Trip helper Brasil
+}
+
+docs {
+  The public API calls the Trip helper Brasil app makes (requests 1-3), plus one error example (4). None needs an API key.
+  
+  1. **Nominatim search** (OpenStreetMap): place name -> coordinates. Max 1 request per second, search on submit only, cache results. Policy: https://operations.osmfoundation.org/policies/nominatim/
+  2. **Open-Meteo forecast**: daily weather for today + 15 days. Docs: https://open-meteo.com/en/docs
+  3. **Open-Meteo archive**: what the weather WAS on past days. The app uses it as a "same day last year" reference for trip days past the forecast window. Docs: https://open-meteo.com/en/docs/historical-weather-api
+  
+  Requests 2 and 4 set their dates (`startDate`, `endDate`, `farDate`) in a pre-request script, relative to today, so the collection keeps working whatever day you run it.
+}

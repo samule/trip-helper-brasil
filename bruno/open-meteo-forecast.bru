@@ -1,0 +1,56 @@
+meta {
+  name: 2. Open-Meteo - daily forecast
+  type: http
+  seq: 2
+}
+
+get {
+  url: https://api.open-meteo.com/v1/forecast?latitude=-27.5973&longitude=-48.5496&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&start_date={{startDate}}&end_date={{endDate}}
+  body: none
+  auth: inherit
+}
+
+params:query {
+  latitude: -27.5973
+  longitude: -48.5496
+  daily: weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max
+  timezone: auto
+  start_date: {{startDate}}
+  end_date: {{endDate}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:pre-request {
+  // Forecasts only cover today + 15 days, so pick dates relative to today.
+  const iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  bru.setVar("startDate", iso(2));
+  bru.setVar("endDate", iso(4));
+}
+
+tests {
+  test("returns 200", () => expect(res.status).to.equal(200));
+  test("daily block has one value per day in every column", () => {
+    const d = res.body.daily;
+    expect(d.time).to.have.lengthOf(3);
+    for (const key of ["weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_sum", "precipitation_probability_max"]) {
+      expect(d[key], key).to.have.lengthOf(d.time.length);
+    }
+  });
+  test("timezone resolved to Brazil", () => expect(res.body.timezone).to.equal("America/Sao_Paulo"));
+}
+
+docs {
+  Daily forecast for Florianopolis. No API key.
+
+  - `latitude`/`longitude`: from the Nominatim call.
+  - `daily`: which columns we want (WMO weather code, max/min temperature, rain mm, rain chance %).
+  - `timezone=auto`: "a day" means the place's local day (America/Sao_Paulo), not UTC.
+  - `start_date`/`end_date`: set by the pre-request script to today+2..today+4.
+
+  Answer shape: COLUMNS, not rows. `daily.time[i]` goes with `daily.temperature_2m_max[i]`.
+  The app's `dailyToRows()` turns that into one object per day.
+  Limit: only today + 15 days. Further out you get a 400 (see request 4).
+}

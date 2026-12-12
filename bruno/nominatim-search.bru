@@ -1,0 +1,55 @@
+meta {
+  name: 1. Nominatim - search place
+  type: http
+  seq: 1
+}
+
+get {
+  url: https://nominatim.openstreetmap.org/search?q=Florianopolis&format=jsonv2&countrycodes=br&limit=5&accept-language=es
+  body: none
+  auth: inherit
+}
+
+params:query {
+  q: Florianopolis
+  format: jsonv2
+  countrycodes: br
+  limit: 5
+  accept-language: es
+}
+
+headers {
+  User-Agent: trip-helper-brasil-bruno/0.1 (learning project)
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("returns 200", () => expect(res.status).to.equal(200));
+  test("is a non-empty array", () => {
+    expect(res.body).to.be.an("array");
+    expect(res.body.length).to.be.greaterThan(0);
+  });
+  test("first hit has name and string coordinates", () => {
+    const hit = res.body[0];
+    expect(hit).to.have.property("display_name");
+    expect(hit.lat).to.be.a("string"); // Nominatim sends coordinates as strings
+    expect(Number(hit.lat)).to.be.within(-34, 6); // Brazil's latitude range
+  });
+}
+
+docs {
+  Turns a place name into coordinates (geocoding).
+
+  - `q`: what the user typed. `countrycodes=br`: Brazil only. `format=jsonv2`: JSON answer.
+  - `limit=5`: up to 5 matches, so the user can pick ("Santa Cruz" exists in many states).
+  - `accept-language=es`: names in Spanish where OSM has them ("Brasil", "Región Sur").
+  - Answer: an array. `lat`/`lon` come as STRINGS: the app converts them to numbers.
+
+  Usage policy (https://operations.osmfoundation.org/policies/nominatim/): max 1 request/second,
+  no search-as-you-type, cache results, identify your app. From Bruno we can set a `User-Agent`;
+  a browser can't, but it sends the `Referer` header on its own, which the policy also accepts.
+  Add a contact (email or URL) to the User-Agent if you run this a lot.
+}
