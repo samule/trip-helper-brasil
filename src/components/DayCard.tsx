@@ -28,7 +28,7 @@ function WeatherLine({ weather, loading }: { weather: DayWeather | undefined; lo
         {fmt(weather.tMin, '°')} / {fmt(weather.tMax, '°C')}
       </span>
       <span>
-        Lluvia {fmt(weather.precipMm, ' mm')}
+        Precip. {fmt(weather.precipMm, ' mm')}
         {weather.precipProb !== null && ` (${weather.precipProb}%)`}
       </span>
     </div>
