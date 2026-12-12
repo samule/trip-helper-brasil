@@ -28,8 +28,12 @@ Read at the start of a task (Notion MCP):
 
 ## Rules
 - **Git:** work on `main`, small commits, messages end with the Co-Authored-By line.
-- **Pushes and deploys need Santiago's OK** from now on. Not deployed yet; the repo is
-  private until he decides. Never create Vercel/Netlify accounts or projects yourself.
+- **Pushes and deploys need Santiago's OK.** The repo is public and live on GitHub Pages
+  (https://samule.github.io/trip-helper-brasil/): every push to `main` runs
+  `.github/workflows/deploy.yml` (test + build + publish), so a push to `main` is a deploy.
+  Never create Vercel/Netlify accounts or projects yourself.
+- Cloud sessions can't change repo settings (visibility, Pages): the proxy blocks those
+  writes, so Santiago does them in GitHub Settings.
 - **New dependencies need his approval.** Keep the dependency list short.
 - **Tests:** after any change run `npm test`, `npm run lint` and `npm run build`. Not done if
   one fails. Data-shaping code gets unit tests with a mocked `fetch` (`src/test-utils.ts`);
