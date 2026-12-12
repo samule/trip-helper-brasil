@@ -33,6 +33,32 @@ Vercel. Free APIs only, **no API keys**, no booking or payments. The UI is in Sp
 - [Vitest](https://vitest.dev/) + Testing Library + jsdom for tests.
 - [Bruno](https://www.usebruno.com/) collection in `bruno/` documenting the API calls.
 
+### Why Vite: a static build
+
+The browser can't run TypeScript or JSX as written. Vite has two jobs:
+
+- `npm run dev`: a local server that translates each file when the browser asks for it and
+  reloads on save. For working only, never published.
+- `npm run build`: translates everything once and bundles it into `dist/`: one `index.html`,
+  one `.js`, one `.css`. File names carry a hash (`index-k-83q7bG.js`) so browsers don't keep
+  an old copy after a change.
+
+That `dist/` folder is a **static site**: fixed files, no code running on a server. The app's
+logic runs in the visitor's browser, which calls Nominatim and Open-Meteo directly. That's
+why we picked Vite for this project: fast to develop with, and the result needs **no backend**.
+
+So `dist/` can be hosted anywhere that serves files: GitHub Pages (what we use), Vercel,
+Netlify, an S3 bucket, or a plain web server (nginx, Apache, IIS) on a company's internal
+network. Two conditions:
+
+- **Served over HTTP, not opened as a file.** Double-clicking `dist/index.html` (`file://`)
+  shows a blank page, because browsers block module scripts from `file://`. Any web server
+  works, even `npx vite preview` or `python3 -m http.server` inside `dist/`.
+- **The app's logic must allow it.** Here the browser needs internet access to reach
+  Nominatim and Open-Meteo, so an internal network without internet would load the page but
+  not the places or the weather. An app whose data is local (or served inside that network)
+  works fully offline from the internet.
+
 ## Run it locally
 
 Needs Node 20.19+ or 22.12+.
