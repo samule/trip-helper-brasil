@@ -18,6 +18,14 @@ Vercel. Free APIs only, **no API keys**, no booking or payments. The UI is in Sp
     reference, not a fake prediction. As the date gets closer, the real forecast replaces it.
 - **Plan per day**: add and delete items. Everything (place, dates, plan) is saved in your
   browser's `localStorage`, so a reload keeps it. Nothing leaves your browser except the API calls.
+- **Map link**: "Ver en el mapa" opens [OpenStreetMap](https://www.openstreetmap.org/) centered on
+  the place, with a marker. It is just a URL (`osmMapUrl()` in `src/lib/map.ts`), so no map
+  library and no API key.
+- **Export the plan**: "Descargar plan (Markdown)" or "(JSON)" downloads place, dates, map link
+  and the plan per day. Markdown is for reading or pasting into your notes; JSON keeps the raw
+  data. The file is built in your browser (a `Blob` plus a temporary `<a download>`), nothing is
+  uploaded. Only the trip's days are exported, even if the saved plan still has items for dates
+  you dropped. Formatters: `src/lib/exportPlan.ts`.
 
 ## Stack
 
@@ -52,13 +60,16 @@ Tests never hit the real APIs: they replace `fetch` with a fake that returns can
 - `src/lib/weather.test.ts`: Open-Meteo's answer -> one row per day; which API gets called for
   which days; error messages.
 - `src/lib/geocode.test.ts`: Brazil-only URL, string -> number coordinates, cache, 1 request/second.
-- `src/App.test.tsx`: the whole flow on screen (search, dates, weather, add a plan item, reload).
+- `src/lib/map.test.ts`: the OpenStreetMap URL (marker, zoom, rounding).
+- `src/lib/exportPlan.test.ts`: the exact Markdown, the JSON shape, the file name (no accents).
+- `src/App.test.tsx`: the whole flow on screen (search, dates, weather, map link, add a plan item,
+  reload, both downloads).
 
 The real APIs are checked separately with the Bruno collection (below).
 
 ## The API calls, explained
 
-The app makes at most three kinds of request. You can run each one in Bruno: open Bruno,
+The app makes at most three kinds of request (the map link is a plain link you click, not an API call). You can run each one in Bruno: open Bruno,
 "Open Collection", pick the `bruno/` folder. Each request has a Docs tab and tests.
 
 ### 1. Nominatim: place name -> coordinates
