@@ -62,4 +62,40 @@ describe('App', () => {
     render(<App />)
     expect(await screen.findByText(/No pude traer el clima/)).toBeTruthy()
   })
+
+  it('downloads the plan as Markdown and JSON', () => {
+    localStorage.setItem(
+      'trip-helper-brasil:trip:v1',
+      JSON.stringify({
+        place: { id: 1, name: 'Florianópolis', displayName: 'Florianópolis, Brasil', lat: -27.59, lon: -48.54 },
+        start,
+        end,
+        plan: { [start]: [{ id: 'a', text: 'Praia Mole' }] },
+      }),
+    )
+    // jsdom has no real downloads: record what would be saved instead.
+    const files: string[] = []
+    vi.stubGlobal('Blob', class {
+      constructor(parts: string[]) {
+        files.push(parts.join(''))
+      }
+    })
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL = () => 'blob:fake'
+      static revokeObjectURL = () => {}
+    })
+    const names: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download)
+    })
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar plan (Markdown)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar plan (JSON)' }))
+
+    expect(names).toEqual([`viaje-florianopolis-${start}.md`, `viaje-florianopolis-${start}.json`])
+    expect(files[0]).toContain('- Praia Mole')
+    expect(JSON.parse(files[1]).days[0]).toEqual({ date: start, items: ['Praia Mole'] })
+    click.mockRestore()
+  })
 })

@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { DayCard } from './components/DayCard'
 import { daysBetween, formatDayEs, todayIso, validateRange } from './lib/dates'
+import { exportFileName, tripToJson, tripToMarkdown, type ReadyTrip } from './lib/exportPlan'
 import { searchPlaces, type Place } from './lib/geocode'
 import { osmMapUrl } from './lib/map'
 import { loadTrip, newId, saveTrip, type Trip } from './lib/storage'
 import { fetchTripWeather, type TripWeather } from './lib/weather'
+
+// Download a text as a file: wrap it in a Blob, point a temporary <a download> at it, click it.
+function download(text: string, fileName: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = fileName
+  a.click()
+  URL.revokeObjectURL(url) // free the memory; the click already started the download
+}
 
 type Status<T> = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'done'; data: T }
 
@@ -60,6 +71,8 @@ export default function App() {
     setTrip((t) => ({ ...t, plan: { ...t.plan, [date]: fn(t.plan[date] ?? []) } }))
 
   const w = weather.state === 'done' ? weather.data : null
+  // Exportable only with a place and valid dates.
+  const ready: ReadyTrip | null = trip.place && days.length > 0 ? { ...trip, place: trip.place } : null
 
   return (
     <main>
@@ -143,6 +156,17 @@ export default function App() {
           que hubo el mismo día del año pasado, como referencia (no es un pronóstico). A medida que se acerque la fecha
           vas a ver el pronóstico real.
         </p>
+      )}
+
+      {ready && (
+        <div className="row export">
+          <button type="button" onClick={() => download(tripToMarkdown(ready), exportFileName(ready, 'md'), 'text/markdown')}>
+            Descargar plan (Markdown)
+          </button>
+          <button type="button" onClick={() => download(tripToJson(ready), exportFileName(ready, 'json'), 'application/json')}>
+            Descargar plan (JSON)
+          </button>
+        </div>
       )}
 
       {trip.place && days.length > 0 && (

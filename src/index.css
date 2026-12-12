@@ -32,6 +32,7 @@ button.link { background: none; color: #b3261e; padding: 0 4px; }
 .results { border: 1px solid var(--border); border-radius: 6px; margin: 8px 0; }
 .results label { flex-direction: row; align-items: center; gap: 8px; }
 .chosen { margin: 8px 0 12px; }
+.export { align-items: center; }
 
 .days { list-style: none; padding: 0; display: grid; gap: 12px; }
 .day { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
