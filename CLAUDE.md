@@ -39,3 +39,6 @@ Read at the start of a task (Notion MCP):
 - Install note: `npm install` with npm 10 crashed (`Cannot read properties of null (reading
   'edgesOut')`) while resolving Vitest 5's peers; `npx npm@latest install` worked. `npm ci`
   from the committed lockfile works with npm 10.
+- Cloud sessions: the network blocks Nominatim, Open-Meteo and openstreetmap.org, so the browser
+  check there needs Playwright `page.route()` answering those calls with canned data (same shape
+  as the README examples). Say so in the result; the real-API check stays for the laptop/Bruno.
