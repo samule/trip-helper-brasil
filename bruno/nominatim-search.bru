@@ -19,7 +19,7 @@ params:query {
 }
 
 headers {
-  User-Agent: trip-helper-brasil-bruno/0.1 (learning project)
+  User-Agent: trip-helper-brasil/0.1 (+https://github.com/samule)
 }
 
 assert {
@@ -49,7 +49,8 @@ docs {
   - Answer: an array. `lat`/`lon` come as STRINGS: the app converts them to numbers.
 
   Usage policy (https://operations.osmfoundation.org/policies/nominatim/): max 1 request/second,
-  no search-as-you-type, cache results, identify your app. From Bruno we can set a `User-Agent`;
-  a browser can't, but it sends the `Referer` header on its own, which the policy also accepts.
-  Add a contact (email or URL) to the User-Agent if you run this a lot.
+  no search-as-you-type, cache results, identify your app. A generic User-Agent breaks that last
+  rule and can get the requests blocked, so Bruno sends the app's name plus a contact URL (the
+  GitHub profile; a URL, not an email, so no address sits in the repo). A browser can't set a
+  `User-Agent`, but it sends the `Referer` header on its own, which the policy also accepts.
 }

@@ -86,7 +86,7 @@ Nominatim is free because volunteers run it, so it has a
 | Max 1 request per second | `searchPlaces()` waits if the last request was less than 1 s ago |
 | No search-as-you-type | Searches only when you press "Buscar" |
 | Cache results | Results are kept in `localStorage`; the same search never hits the API twice |
-| Identify your app | A browser is not allowed to set `User-Agent`, but it sends `Referer` (your site's address) automatically, which the policy accepts. Bruno sets a `User-Agent`. |
+| Identify your app | A browser is not allowed to set `User-Agent`, but it sends `Referer` (your site's address) automatically, which the policy accepts. Bruno sets a `User-Agent` with the app's name and a contact URL (a generic one breaks the policy). |
 
 ### 2. Open-Meteo forecast: coordinates + dates -> daily weather
 
