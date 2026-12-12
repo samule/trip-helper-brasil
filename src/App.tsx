@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { DayCard } from './components/DayCard'
 import { daysBetween, formatDayEs, todayIso, validateRange } from './lib/dates'
 import { searchPlaces, type Place } from './lib/geocode'
+import { osmMapUrl } from './lib/map'
 import { loadTrip, newId, saveTrip, type Trip } from './lib/storage'
 import { fetchTripWeather, type TripWeather } from './lib/weather'
 
@@ -103,7 +104,10 @@ export default function App() {
             Destino: <strong>{trip.place.displayName}</strong>{' '}
             <span className="muted">
               ({trip.place.lat.toFixed(3)}, {trip.place.lon.toFixed(3)})
-            </span>
+            </span>{' '}
+            <a href={osmMapUrl(trip.place.lat, trip.place.lon)} target="_blank" rel="noreferrer">
+              Ver en el mapa
+            </a>
           </p>
         )}
 

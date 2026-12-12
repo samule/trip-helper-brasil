@@ -32,6 +32,9 @@ describe('App', () => {
     fireEvent.change(screen.getByPlaceholderText(/Florianópolis/), { target: { value: 'Florianopolis' } })
     fireEvent.click(screen.getByRole('button', { name: 'Buscar' }))
     await screen.findByText('Florianópolis, Santa Catarina, Brasil')
+    expect(screen.getByRole('link', { name: 'Ver en el mapa' }).getAttribute('href')).toBe(
+      'https://www.openstreetmap.org/?mlat=-27.59&mlon=-48.54#map=12/-27.59/-48.54',
+    )
 
     fireEvent.change(screen.getByLabelText('Ida'), { target: { value: start } })
     fireEvent.change(screen.getByLabelText('Vuelta'), { target: { value: end } })
